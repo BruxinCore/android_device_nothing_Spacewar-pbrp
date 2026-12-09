@@ -47,3 +47,6 @@ PRODUCT_PACKAGES += \
     linker.recovery \
     libion \
     libxml2
+
+PRODUCT_COPY_FILES += \
+    $(LOCAL_PATH)/recovery/root/system/etc/recovery.fstab:$(TARGET_COPY_OUT_VENDOR_RAMDISK)/first_stage_ramdisk/fstab.qcom
