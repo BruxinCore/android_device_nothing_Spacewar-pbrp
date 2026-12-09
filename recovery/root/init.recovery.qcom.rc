@@ -1,0 +1,75 @@
+import /init.recovery.usb.rc
+
+on early-init
+    insmod /vendor/lib/modules/fts_tp.ko
+    insmod /vendor/lib/modules/qcom-hv-haptics.ko
+
+on init
+    setprop prepdecrypt.loglevel 2
+    setprop prepdecrypt.setpatch true
+    start boot-hal-1-1
+
+on fs
+    wait /dev/block/platform/soc/1d84000.ufshc
+    symlink /dev/block/platform/soc/1d84000.ufshc /dev/block/bootdevice
+    chmod 0666 /dev/aw8697_haptic
+    chmod 0666 /dev/aac_richtap_dev
+    start vendor.qti.vibrator
+
+on post-fs
+    start boot-hal-1-1
+
+on property:crypto.ready=1
+    start vendor.qseecomd
+
+on property:vendor.sys.listeners.registered=true
+    start vendor.keymaster-4-1
+    start vendor.gatekeeper-1-0
+
+on property:ro.crypto.state=unsupported
+    stop vendor.qseecomd
+    stop vendor.keymaster-4-1
+    stop vendor.gatekeeper-1-0
+
+on property:ro.crypto.state=unencrypted
+    stop vendor.qseecomd
+    stop vendor.keymaster-4-1
+    stop vendor.gatekeeper-1-0
+
+on property:twrp.decrypt.done=true
+    stop vendor.qseecomd
+    stop vendor.keymaster-4-1
+    stop vendor.gatekeeper-1-0
+
+service vendor.qseecomd /system/bin/qseecomd
+    user root
+    group root
+    disabled
+    seclabel u:r:recovery:s0
+
+service vendor.keymaster-4-1 /system/bin/android.hardware.keymaster@4.1-service-qti
+    user root
+    group root
+    disabled
+    seclabel u:r:recovery:s0
+
+service vendor.gatekeeper-1-0 /system/bin/android.hardware.gatekeeper@1.0-service-qti
+    user root
+    group root
+    disabled
+    seclabel u:r:recovery:s0
+
+service boot-hal-1-1 /system/bin/android.hardware.boot@1.1-service
+    interface android.hardware.boot@1.0::IBootControl default
+    interface android.hardware.boot@1.1::IBootControl default
+    user root
+    group root
+    seclabel u:r:recovery:s0
+
+service vendor.qti.vibrator /system/bin/vendor.qti.hardware.vibrator.service
+    user root
+    group root input
+    setenv RICHTAP_DEVICE_PATH /dev/aw8697_haptic
+    setenv ENV_RICHTAP_CONFIG_PATH /odm/etc/aac_richtap.config
+    disabled
+    seclabel u:r:recovery:s0
