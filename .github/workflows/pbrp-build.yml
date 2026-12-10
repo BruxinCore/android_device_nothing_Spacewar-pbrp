@@ -64,7 +64,8 @@ jobs:
       - name: Collect Build Artifacts
         run: |
           mkdir -p ~/artifacts
-          cp ~/pbrp/out/target/product/Spacewar/vendor_boot.img ~/artifacts/ || true
+          cp ~/pbrp/out/target/product/Spacewar/boot.img ~/artifacts/ || true
+          cp ~/pbrp/out/target/product/Spacewar/ramdisk-recovery.cpio ~/artifacts/ || true
           cp ~/pbrp/out/target/product/Spacewar/PBRP-*.zip ~/artifacts/ || true
           ls -lh ~/artifacts
 
