@@ -12,7 +12,7 @@ Device tree for building PitchBlack Recovery Project (PBRP) for the Nothing Phon
 | Memory | 8 GB / 12 GB LPDDR5 |
 | Storage | 128 GB / 256 GB UFS 3.1 |
 | Display | 6.55" OLED, 1080 x 2400 (20:9), 120 Hz |
-| Partition Layout | Virtual A/B, Dynamic Partitions, Boot Header v3 (`vendor_boot` recovery) |
+| Partition Layout | Virtual A/B, Dynamic Partitions, Boot Header v3 (`recovery-as-boot`) |
 | Shipping Android | Android 12 (API 31) |
 
 ## Building
