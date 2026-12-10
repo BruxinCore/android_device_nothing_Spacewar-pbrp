@@ -1,9 +1,9 @@
 import /init.recovery.usb.rc
 
 on early-init
-    symlink /vendor/firmware_mnt /firmware
-    symlink /vendor/bt_firmware /bt_firmware
-    symlink /vendor/dsp /dsp
+    symlink /firmware /vendor/firmware_mnt
+    symlink /bt_firmware /vendor/bt_firmware
+    symlink /dsp /vendor/dsp
     write /proc/sys/kernel/firmware_config/force_sysfs_fallback 1
     insmod /vendor/lib/modules/fts_tp.ko
     insmod /vendor/lib/modules/qcom-hv-haptics.ko
@@ -17,8 +17,10 @@ on init
 on fs
     wait /dev/block/platform/soc/1d84000.ufshc
     symlink /dev/block/platform/soc/1d84000.ufshc /dev/block/bootdevice
+    wait /dev/block/bootdevice/by-name/modem${ro.boot.slot_suffix}
     mkdir /firmware
     mount vfat /dev/block/bootdevice/by-name/modem${ro.boot.slot_suffix} /firmware ro context=u:object_r:firmware_file:s0
+    write /sys/kernel/boot_adsp/boot 1
     chmod 0666 /dev/aw8697_haptic
     chmod 0666 /dev/aac_richtap_dev
 
@@ -26,6 +28,7 @@ on post-fs
     start boot-hal-1-1
 
 on boot
+    start health-hal-2-1
     start vendor.qti.vibrator
 
 service boot-hal-1-1 /system/bin/android.hardware.boot@1.1-service
